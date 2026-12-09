@@ -181,7 +181,7 @@ public class MainActivity extends Activity {
         tests.addView(t2, t2l);
         col.addView(tests);
         updaters.add(() -> {
-            boolean one = Look.ANDROID.equals(Prefs.style(this));
+            boolean one = Look.ANDROID.equals(Prefs.style(this)) || Look.SAMSUNG.equals(Prefs.style(this));
             t1.setText(one ? "פתח את החלונית" : "פתח מרכז בקרה");
             t2.setVisibility(one ? View.GONE : View.VISIBLE);
         });
@@ -223,7 +223,37 @@ public class MainActivity extends Activity {
                 "בהחלקה מראש המסך המערכת מקשיבה במקביל. החלונית שלה נסגרת מיד כשהיא מופיעה. "
                         + "החלקה שמתחילה קצת מתחת לשורת המצב, או מסך הבית של האפליקציה, עוקפות את זה לגמרי.",
                 null, null);
+
+        label(col, "ביטול");
+        LinearLayout off = group(col);
+        row(off, "חזרה לחלונית המקורית", "מכבה את ShadeX בלי להסיר אותו. אפשר להפעיל שוב מכאן מתי שרוצים", chevron(), this::askRestore);
         return wrap(col);
+    }
+
+    private void askRestore() {
+        new AlertDialog.Builder(this)
+                .setTitle("חזרה לחלונית המקורית")
+                .setMessage("ShadeX ייכבה והחלונית הרגילה של הטלפון תחזור. האפליקציה וההגדרות שלך נשארות.\n\nכדי להפעיל שוב: לפתוח את ShadeX ולהפעיל את שירות הנגישות.")
+                .setPositiveButton("לכבות", (d, w) -> restoreSystem())
+                .setNegativeButton("ביטול", null)
+                .show();
+    }
+
+    /** Turns the service off (and the root block with it), and gives the home screen back. */
+    private void restoreSystem() {
+        ShadeService s = ShadeService.instance;
+        if (s != null) s.turnOff();
+        ResolveInfo home = getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);
+        boolean ourHome = home != null && home.activityInfo != null
+                && getPackageName().equals(home.activityInfo.packageName);
+        if (ourHome) {
+            Toast.makeText(this, "ShadeX כבוי. עכשיו בחר את מסך הבית הקודם", Toast.LENGTH_LONG).show();
+            open(new Intent(Settings.ACTION_HOME_SETTINGS));
+        } else {
+            Toast.makeText(this, "ShadeX כבוי. החלונית המקורית חזרה", Toast.LENGTH_LONG).show();
+        }
+        getWindow().getDecorView().postDelayed(() -> { for (Runnable u : updaters) u.run(); }, 800);
     }
 
     /** Root build only: the system shade block, its state and a way to apply it now. */
@@ -418,7 +448,8 @@ public class MainActivity extends Activity {
         String[][] styles = {
                 {Look.IOS, "iOS", "מרכז בקרה ומרכז התראות נפרדים, כפתורי זכוכית ללא צבע"},
                 {Look.ANDROID, "אנדרואיד (החדש ביותר)", "חלונית אחת: אריחים, בהירות והתראות, בצבעי הטפט שלך"},
-                {Look.XIAOMI, "Xiaomi (HyperOS)", "אריחים גדולים, סליידרים, כפתורים עגולים עם שמות"}};
+                {Look.XIAOMI, "Xiaomi (HyperOS)", "אריחים גדולים, סליידרים, כפתורים עגולים עם שמות"},
+                {Look.SAMSUNG, "סמסונג (One UI)", "חלונית אחת: שני סליידרים, אריחים מרובעים עם שמות, והתראות מתחת"}};
         for (String[] s : styles) {
             boolean on = s[0].equals(cur);
             LinearLayout c = new LinearLayout(this);
@@ -465,14 +496,22 @@ public class MainActivity extends Activity {
         updaters.add(() -> {
             String st = Prefs.style(this);
             note.setText(Look.ANDROID.equals(st) ? "סגנון אנדרואיד: כל האריחים כאן, בסדר שתבחר."
+                    : Look.SAMSUNG.equals(st) ? "סגנון סמסונג: כל האריחים כאן, בסדר שתבחר."
                     : Look.XIAOMI.equals(st) ? "סגנון Xiaomi: Wi-Fi ונתונים ניידים הם האריחים הגדולים הקבועים. כאן בוחרים את הכפתורים העגולים ואת הסדר."
                     : "סגנון iOS: Wi-Fi, Bluetooth, נתונים, טיסה ו'נא לא להפריע' קבועים למעלה. כאן בוחרים את שאר הכפתורים ואת הסדר.");
             if (tileList != null) renderTiles();
+            if (fixedList != null) renderFixed();
         });
         note.setPadding(dp(4), 0, dp(4), dp(4));
         col.addView(note);
         tileList = group(col);
         renderTiles();
+        fixedLabel = Ui.text(this, 13, sub, 600);
+        fixedLabel.setText("כפתורים קבועים");
+        fixedLabel.setPadding(dp(16), dp(22), dp(16), dp(7));
+        col.addView(fixedLabel);
+        fixedList = group(col);
+        renderFixed();
         LinearLayout btns = new LinearLayout(this);
         btns.setPadding(0, dp(14), 0, 0);
         btns.addView(button("+ הוסף כפתור", true, this::addTileDialog), new LinearLayout.LayoutParams(0, dp(50), 2f));
@@ -788,6 +827,20 @@ public class MainActivity extends Activity {
                 box(m, 12, y, 70, 24, 10, r == 0 ? acc : tile);
                 box(m, 86, y, 70, 24, 10, r == 1 ? acc : tile);
             }
+        } else if (Look.SAMSUNG.equals(style)) {
+            int blue = 0xFF2F62F5, w = 0xFFF1F2F4;
+            box(m, 0, 0, 168, 164, 16, 0xF0141A2A);
+            box(m, 12, 10, 50, 8, 4, 0xCCFFFFFF);
+            box(m, 12, 26, 68, 20, 10, w);
+            box(m, 88, 26, 68, 20, 10, w);
+            box(m, 12, 26, 22, 20, 10, 0xFFC9CCD2);
+            for (int r = 0; r < 2; r++) {
+                for (int i = 0; i < 4; i++) {
+                    boolean on = (r == 0 && i >= 2) || (r == 1 && i == 1);
+                    box(m, 14 + i * 38, 58 + r * 46, 28, 28, 9, on ? blue : w);
+                    box(m, 18 + i * 38, 90 + r * 46, 20, 4, 2, 0x99FFFFFF);
+                }
+            }
         } else if (Look.XIAOMI.equals(style)) {
             int blue = 0xFF2F7CF6;
             box(m, 0, 0, 168, 164, 16, 0x99F2F2F2);
@@ -861,6 +914,21 @@ public class MainActivity extends Activity {
     }
 
     // ================================================================ button editor
+
+    private LinearLayout fixedList;
+    private TextView fixedLabel;
+
+    /** Switches for the style's fixed buttons, so e.g. Wi-Fi can be hidden. */
+    private void renderFixed() {
+        fixedList.removeAllViews();
+        String st = Prefs.style(this);
+        String[] ids = Catalog.fixedIds(st);
+        fixedList.setVisibility(ids.length == 0 ? View.GONE : View.VISIBLE);
+        fixedLabel.setVisibility(ids.length == 0 ? View.GONE : View.VISIBLE);
+        for (String id : ids) {
+            switchRow(fixedList, "להציג: " + Catalog.label(this, id), null, Catalog.showKey(st, id), true);
+        }
+    }
 
     private void renderTiles() {
         tileList.removeAllViews();

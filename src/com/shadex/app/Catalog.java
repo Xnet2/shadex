@@ -24,6 +24,8 @@ final class Catalog {
         switch (style) {
             case Look.ANDROID:
                 return "wifi,bt,dnd,flashlight,rotation,airplane,location,cell,hotspot,screenshot";
+            case Look.SAMSUNG:
+                return "wifi,bt,dnd,flashlight,airplane,rotation,battery,hotspot,location,screenshot,cell,cast";
             case Look.XIAOMI:
                 return "bt,airplane,dnd,flashlight,rotation,screenshot,location,hotspot,calculator,camera,lock";
             default:
@@ -41,6 +43,7 @@ final class Catalog {
     static boolean fixed(String style, String id) {
         switch (style) {
             case Look.ANDROID:
+            case Look.SAMSUNG:
                 return false;
             case Look.XIAOMI:
                 return id.equals("wifi") || id.equals("cell");
@@ -48,6 +51,29 @@ final class Catalog {
                 return id.equals("wifi") || id.equals("bt") || id.equals("cell")
                         || id.equals("airplane") || id.equals("dnd");
         }
+    }
+
+    /** The fixed buttons of a style, in the order they appear. */
+    static String[] fixedIds(String style) {
+        switch (style) {
+            case Look.ANDROID:
+            case Look.SAMSUNG:
+                return new String[0];
+            case Look.XIAOMI:
+                return new String[]{"cell", "wifi"};
+            default:
+                return new String[]{"wifi", "bt", "cell", "airplane", "dnd"};
+        }
+    }
+
+    /** Setting key: whether a fixed button is shown in this style (all are, unless turned off). */
+    static String showKey(String style, String id) {
+        return "show_" + style + "_" + id;
+    }
+
+    /** False for a fixed button the user turned off in the app (e.g. Wi-Fi). */
+    static boolean shown(Context c, String id) {
+        return Prefs.get(c).getBoolean(showKey(Prefs.style(c), id), true);
     }
 
     /** The current style's list, exactly as the user arranged it. */

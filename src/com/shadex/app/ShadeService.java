@@ -300,6 +300,23 @@ public class ShadeService extends AccessibilityService
         performGlobalAction(globalAction);
     }
 
+    /**
+     * The "back to the original panel" button: lifts the root block, then turns this service off,
+     * so the phone's own panel is back. The app stays installed with its settings.
+     */
+    void turnOff() {
+        rootExec.execute(() -> {
+            if (Variant.ROOT && rootBlocked) {
+                Root.blockShade(false);
+                rootBlocked = false;
+            }
+            h.post(() -> {
+                log("turned off by the user");
+                disableSelf();
+            });
+        });
+    }
+
     // ================================================================ root build
 
     private final Executor rootExec = Executors.newSingleThreadExecutor();

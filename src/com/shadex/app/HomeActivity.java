@@ -75,7 +75,7 @@ public class HomeActivity extends Activity {
 
     private PackageManager pm;
     private Look look;
-    private boolean ios, material, hyper, labels;
+    private boolean ios, material, hyper, samsung, labels;
     private final List<App> apps = new ArrayList<>();
     private final Map<String, Bitmap> icons = new HashMap<>();
     private HomeRoot root;
@@ -203,7 +203,7 @@ public class HomeActivity extends Activity {
         Canvas c = new Canvas(b);
         Path clip = new Path();
         RectF r = new RectF(0, 0, size, size);
-        if (material) clip.addOval(r, Path.Direction.CW);
+        if (material && !samsung) clip.addOval(r, Path.Direction.CW);
         else {
             float rad = size * (ios ? 0.225f : 0.27f);
             clip.addRoundRect(r, rad, rad, Path.Direction.CW);
@@ -281,7 +281,8 @@ public class HomeActivity extends Activity {
     private void build() {
         look = Look.of(this);
         ios = look.is(Look.IOS);
-        material = look.is(Look.ANDROID);
+        material = look.is(Look.ANDROID) || look.is(Look.SAMSUNG);
+        samsung = look.is(Look.SAMSUNG);
         hyper = look.is(Look.XIAOMI);
         labels = Prefs.homeLabels(this);
         builtKey = key();

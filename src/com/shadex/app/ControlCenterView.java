@@ -50,14 +50,34 @@ final class ControlCenterView extends ControlsBase {
         cellular = wire(new Tiles.Circle(c, look, R.drawable.ic_cell, 0), "cell");
         wifi = wire(new Tiles.Circle(c, look, R.drawable.ic_wifi, 0), "wifi");
         bt = wire(new Tiles.Circle(c, look, R.drawable.ic_bt, 0), "bt");
-        grid.put(new Tiles.Connectivity(c, look, airplane, cellular, wifi, bt), 0, 0, 2, 2);
+        // Cells the fixed modules leave free (when the user turned them off) take buttons first.
+        java.util.List<int[]> free = new java.util.ArrayList<>();
+        java.util.List<android.view.View> shownCircles = new java.util.ArrayList<>();
+        if (Catalog.shown(c, "airplane")) shownCircles.add(airplane);
+        if (Catalog.shown(c, "cell")) shownCircles.add(cellular);
+        if (Catalog.shown(c, "wifi")) shownCircles.add(wifi);
+        if (Catalog.shown(c, "bt")) shownCircles.add(bt);
+        if (!shownCircles.isEmpty()) {
+            grid.put(new Tiles.Connectivity(c, look, shownCircles.toArray(new android.view.View[0])), 0, 0, 2, 2);
+        } else {
+            free.add(new int[]{0, 0});
+            free.add(new int[]{1, 0});
+            free.add(new int[]{0, 1});
+            free.add(new int[]{1, 1});
+        }
 
         Tiles.Media media = new Tiles.Media(c, look);
         grid.put(media, 2, 0, 2, 2);
         bindMedia(media, false);
 
         focus = wire(new Tiles.Wide(c, look, R.drawable.ic_moon, "נא לא להפריע", 0), "dnd");
-        grid.put(focus, 0, 2, 2, 1);
+        if (Catalog.shown(c, "dnd")) grid.put(focus, 0, 2, 2, 1);
+        else {
+            free.add(new int[]{0, 2});
+            free.add(new int[]{1, 2});
+        }
+        free.add(new int[]{0, 3});
+        free.add(new int[]{1, 3});
 
         bright = new Tiles.VSlider(c, look, R.drawable.ic_sun);
         grid.put(bright, 2, 2, 1, 2);
@@ -80,8 +100,9 @@ final class ControlCenterView extends ControlsBase {
             }
             wire(t, id);
             squares.put(id, t);
-            int col0 = slot < 2 ? slot : (slot - 2) % 4;
-            int row = slot < 2 ? 3 : 4 + (slot - 2) / 4;
+            int n = free.size();
+            int col0 = slot < n ? free.get(slot)[0] : (slot - n) % 4;
+            int row = slot < n ? free.get(slot)[1] : 4 + (slot - n) / 4;
             grid.put(t, col0, row, 1, 1);
             slot++;
         }

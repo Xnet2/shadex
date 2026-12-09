@@ -219,6 +219,8 @@ final class Panel {
         pageViews.clear();
         if (look.is(Look.ANDROID)) {
             pageViews.add(new AndroidShadeView(ctx, this));
+        } else if (look.is(Look.SAMSUNG)) {
+            pageViews.add(new SamsungShadeView(ctx, this));
         } else if (look.is(Look.XIAOMI)) {
             pageViews.add(new NotificationCenterView(ctx, this));
             pageViews.add(new XiaomiControlView(ctx, this));

@@ -10,7 +10,7 @@ import android.os.Build;
  * white glass with blue for whatever is switched on.
  */
 final class Look {
-    static final String IOS = "ios", ANDROID = "android", XIAOMI = "xiaomi";
+    static final String IOS = "ios", ANDROID = "android", XIAOMI = "xiaomi", SAMSUNG = "samsung";
 
     final String style;
     final boolean dark;
@@ -40,6 +40,7 @@ final class Look {
         dotOff = dark ? 0x4DFFFFFF : 0x33000000;
         if (ANDROID.equals(style)) android(c);
         else if (XIAOMI.equals(style)) xiaomi();
+        else if (SAMSUNG.equals(style)) samsung();
         else ios();
     }
 
@@ -196,6 +197,53 @@ final class Look {
             pill = 0x14000000;
             roundBtn = 0xD9FFFFFF;
             roundBtnIcon = 0xFF1F1F1F;
+        }
+    }
+
+    /** Samsung One UI: rounded-square tiles with names, bright tiles off and blue tiles on. */
+    private void samsung() {
+        int blue = 0xFF2F62F5;
+        stroke = 0;
+        activeBg = blue;
+        activeIcon = 0xFFFFFFFF;
+        if (dark) {
+            sheet = 0xB30C1220;
+            sheetSolid = 0xF5101624;
+            module = 0xFFF1F2F4;
+            icon = 0xFF3A3A3C;
+            circleOff = 0x33FFFFFF;
+            circleIcon = 0xFFFFFFFF;
+            text = 0xFFFFFFFF;
+            sub = 0xA6FFFFFF;
+            track = 0x8CFFFFFF;
+            fill = 0xFFF6F6F8;
+            iconOnFill = 0xFF505055;
+            iconOnTrack = 0xFF505055;
+            card = 0xE6232836;
+            cardText = 0xFFFFFFFF;
+            cardSub = 0xA6FFFFFF;
+            pill = 0x33FFFFFF;
+            roundBtn = 0xFFF1F2F4;
+            roundBtnIcon = 0xFF3A3A3C;
+        } else {
+            sheet = 0xA6EEF0F4;
+            sheetSolid = 0xF5EEF0F4;
+            module = 0xFFFFFFFF;
+            icon = 0xFF3A3A3C;
+            circleOff = 0xFFFFFFFF;
+            circleIcon = 0xFF3A3A3C;
+            text = 0xFF111111;
+            sub = 0x99000000;
+            track = 0xFFDADDE3;
+            fill = 0xFFFFFFFF;
+            iconOnFill = 0xFF505055;
+            iconOnTrack = 0xFF505055;
+            card = 0xF2FFFFFF;
+            cardText = 0xFF111111;
+            cardSub = 0x99000000;
+            pill = 0x14000000;
+            roundBtn = 0xFFFFFFFF;
+            roundBtnIcon = 0xFF3A3A3C;
         }
     }
 

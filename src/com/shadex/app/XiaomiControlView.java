@@ -44,9 +44,22 @@ final class XiaomiControlView extends ControlsBase {
         addView(scroll, new LayoutParams(-1, -1));
 
         cell = wire(new Tiles.BigTile(c, look, R.drawable.ic_cell, Catalog.label(c, "cell"), 0.3f, true), "cell");
-        grid.put(cell, 0, 0, 2, 1);
         wifi = wire(new Tiles.BigTile(c, look, R.drawable.ic_wifi, Catalog.label(c, "wifi"), 0.3f, true), "wifi");
-        grid.put(wifi, 0, 1, 2, 1);
+        // The big tiles the user kept; with only one it is twice as tall, with none the round
+        // buttons take that corner.
+        boolean showCell = Catalog.shown(c, "cell"), showWifi = Catalog.shown(c, "wifi");
+        java.util.List<int[]> free = new java.util.ArrayList<>();
+        if (showCell && showWifi) {
+            grid.put(cell, 0, 0, 2, 1);
+            grid.put(wifi, 0, 1, 2, 1);
+        } else if (showCell || showWifi) {
+            grid.put(showCell ? cell : wifi, 0, 0, 2, 2);
+        } else {
+            free.add(new int[]{0, 0});
+            free.add(new int[]{1, 0});
+            free.add(new int[]{0, 1});
+            free.add(new int[]{1, 1});
+        }
 
         bright = new Tiles.VSlider(c, look, R.drawable.ic_sun);
         grid.put(bright, 2, 0, 1, 2);
@@ -72,7 +85,9 @@ final class XiaomiControlView extends ControlsBase {
             }
             wire(t.circle, id);
             toggles.put(id, t);
-            grid.put(t, slot % 4, 3 + slot / 4, 1, 1);
+            int n = free.size();
+            if (slot < n) grid.put(t, free.get(slot)[0], free.get(slot)[1], 1, 1);
+            else grid.put(t, (slot - n) % 4, 3 + (slot - n) / 4, 1, 1);
             slot++;
         }
         refresh();

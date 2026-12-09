@@ -82,7 +82,7 @@ final class NotifList extends LinearLayout implements Panel.Live {
         this.pm = c.getPackageManager();
         this.look = p.look;
         this.scroll = scroll;
-        material = look.is(Look.ANDROID);
+        material = look.is(Look.ANDROID) || look.is(Look.SAMSUNG);
         hyper = look.is(Look.XIAOMI);
         setOrientation(VERTICAL);
         setOnClickListener(v -> panel.close());

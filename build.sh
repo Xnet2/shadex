@@ -19,17 +19,17 @@ cd "$W"
 # The root build: same code, with Variant.ROOT on (blocks the system shade through su).
 VARIANT="${VARIANT:-}"
 OUT=ShadeX.apk
-VNAME=7.0
+VNAME=7.1
 if [ "$VARIANT" = root ]; then
   sed -i "s/static final boolean ROOT = false;/static final boolean ROOT = true;/" src/com/shadex/app/Variant.java
   OUT=ShadeX-root.apk
-  VNAME=7.0-root
+  VNAME=7.1-root
 fi
 
 "$BT/aapt2.exe" compile --dir res -o res.zip
 "$BT/aapt2.exe" link -I android.jar --manifest AndroidManifest.xml -R res.zip -o base.apk \
   --java gen --min-sdk-version 29 --target-sdk-version 28 \
-  --version-code 21 --version-name "$VNAME" --auto-add-overlay
+  --version-code 22 --version-name "$VNAME" --auto-add-overlay
 
 find src gen -name '*.java' > sources.txt
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -classpath "$BT/core-lambda-stubs.jar" -Xlint:-options \
